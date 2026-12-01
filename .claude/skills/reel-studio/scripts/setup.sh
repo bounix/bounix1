@@ -20,7 +20,7 @@ if ! python3 -c "import mediapipe, cv2, numpy" 2>/dev/null; then
   pip3 install --quiet --disable-pip-version-check mediapipe==1.2.3 opencv-python-headless numpy
 fi
 # MediaPipe loads libEGL even on CPU.
-if ! ldconfig -p | grep -q libEGL.so.1; then
+if [ "$(uname -s)" = "Linux" ] && ! ldconfig -p 2>/dev/null | grep -q libEGL.so.1; then
   SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
   $SUDO apt-get install -y -q libegl1 libgles2 >/dev/null 2>&1 \
     || { $SUDO apt-get update -q >/dev/null && $SUDO apt-get install -y -q libegl1 libgles2 >/dev/null; }
