@@ -70,7 +70,8 @@ export const Captions: React.FC<{
   words: Word[];
   groups: CaptionGroup[];
   hidden: (ms: number) => boolean;
-}> = ({theme, words, groups, hidden}) => {
+  topOverride?: (ms: number) => number | undefined;
+}> = ({theme, words, groups, hidden, topOverride}) => {
   const frame = useCurrentFrame();
   const {fps, width} = useVideoConfig();
   const ms = frameToMs(frame, fps);
@@ -89,7 +90,7 @@ export const Captions: React.FC<{
   const lead = g.words.filter((i) => !emph.has(i));
   const keys = g.words.filter((i) => emph.has(i));
   const color = g.tone === 'alert' ? theme.alert : g.tone === 'white' ? '#FFFFFF' : theme.accent;
-  const top = POS[g.position ?? 'chest'];
+  const top = topOverride?.(ms) ?? POS[g.position ?? 'chest'];
   const isPodcast = theme.id === 'podcast-pro';
   const isTech = theme.id === 'tech-flash';
 

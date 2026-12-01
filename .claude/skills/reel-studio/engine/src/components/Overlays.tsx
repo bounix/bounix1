@@ -201,7 +201,7 @@ export const ProgressOverlay: React.FC<P<'progress'>> = ({scene, theme}) => {
   const reached = scene.steps.filter((s) => ms >= s.atMs).length;
   return (
     <AbsoluteFill style={{opacity: env}}>
-      <div style={{position: 'absolute', left: 100, right: 100, top: '76%'}}>
+      <div style={{position: 'absolute', left: 100, right: 100, top: '87%'}}>
         <div style={{display: 'flex', gap: 10}}>
           {scene.steps.map((s, i) => {
             const segStart = s.atMs;
@@ -351,7 +351,7 @@ export const NameTag: React.FC<P<'nameTag'>> = ({scene, theme, face}) => {
       <div
         style={{
           position: 'absolute',
-          top: '80%',
+          top: '87%',
           left: '50%',
           transform: `translateX(-50%) scale(${interpolate(p, [0, 1], [0.6, 1])})`,
           display: 'flex',
@@ -431,8 +431,9 @@ export const ImageInsert: React.FC<P<'image'>> = ({scene}) => {
       <Img
         src={staticFile(scene.src)}
         style={{
-          maxWidth: '86%',
+          width: '86%',
           maxHeight: '70%',
+          objectFit: 'contain',
           borderRadius: 26,
           boxShadow: '0 30px 70px rgba(0,0,0,0.25)',
           transform: `scale(${interpolate(p, [0, 1], [0.8, 1]) * push})`,

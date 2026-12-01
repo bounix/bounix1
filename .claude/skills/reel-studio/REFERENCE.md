@@ -37,10 +37,10 @@ All times are milliseconds from the start of the clip. Take them from `words.jso
 | `bigWord` | startMs, endMs, text | Giant word in the top third; with the cut-out it sits **behind** the speaker's head. |
 | `rings` | startMs, endMs | Glowing rings expanding from the face (behind the speaker when cut-out exists). |
 | `stat` | startMs, endMs, text, label? | Big glowing number/phrase with an arc around the face ("3-4 meses"). Hides captions. |
-| `list` | startMs, endMs, items[{text, atMs, icon?}], title?, variant? | Items appear at `atMs`. `variant`: `panel` (white card from bottom, hides captions), `rows` (glass rows), `tiles` (icon tiles), `checks` (orange checkboxes). Default depends on style. |
+| `list` | startMs, endMs, items[{text, atMs, icon?}], title?, variant? | Items appear at `atMs`. `variant`: `panel` (white card from bottom), `rows` (glass rows), `tiles` (icon tiles), `checks` (orange checkboxes). Default depends on style. Hides captions while shown. |
 | `progress` | startMs, endMs, steps[{text, atMs}] | Step tracker along the bottom; each segment fills from its atMs to the next. |
 | `textSlide` | startMs, endMs, lines[], variant? (`black`/`white`), highlight?, repeat? | Full-screen text. `repeat: true` stacks the first line 7 times (echo effect). `highlight` colours + underlines one phrase. |
-| `pip` | startMs, endMs, layout? (`card`/`circle`) | Speaker shrinks into a rounded card (top) or a circle (left) over a styled backdrop. Combine with `list` for "explainer" moments. |
+| `pip` | startMs, endMs, layout? (`card`/`circle`) | Speaker shrinks into a rounded card (top) or a circle (left) over a styled backdrop. Combine with `list` for "explainer" moments. In `card` layout captions move up under the card. |
 | `sticker` | startMs, endMs, name, subtitle? | B&W cut-out of the speaker with white outline, accent frame and a name badge. Full-screen. |
 | `nameTag` | startMs, endMs, name, subtitle?, lead? | Introduces the speaker. Cine/Oro/Tech: pill badge. Noir: big verified name. Lima/Podcast: viewfinder around the face + "Hola, soy NAME" (`lead` changes the greeting). |
 | `alert` | startMs, endMs, rows[{text, atMs, icon?}] | Red rows that type themselves (objections, pain points). Hides captions. |

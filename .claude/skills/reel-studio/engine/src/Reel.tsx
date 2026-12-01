@@ -230,8 +230,7 @@ export const Reel: React.FC<EditPlan> = (plan) => {
         'startMs' in s &&
         t >= s.startMs &&
         t <= s.endMs &&
-        (COVER.has(s.type) || (s.type === 'list' && (s.variant ?? '') === 'panel') ||
-          (s.type === 'list' && !s.variant && (theme.id === 'oro-editorial' || theme.id === 'podcast-pro')) ||
+        (COVER.has(s.type) || s.type === 'list' ||
           s.type === 'chat' || s.type === 'stat' || s.type === 'alert' || (s.type === 'nameTag' && theme.id !== 'cine-glow' && theme.id !== 'oro-editorial' && theme.id !== 'tech-flash')),
     );
   const behindActive = plan.foreground
@@ -256,7 +255,17 @@ export const Reel: React.FC<EditPlan> = (plan) => {
       {active('chat').map((s, i) => <ChatCard key={`c${i}`} scene={s as never} theme={theme} face={face} />)}
       {active('emoji').map((s, i) => <EmojiPop key={`e${i}`} scene={s as never} theme={theme} face={face} />)}
 
-      <Captions theme={theme} words={plan.words} groups={plan.captions} hidden={hideCaptions} />
+      <Captions
+        theme={theme}
+        words={plan.words}
+        groups={plan.captions}
+        hidden={hideCaptions}
+        topOverride={(t) =>
+          plan.scenes.some((s) => s.type === 'pip' && (s.layout ?? 'card') === 'card' && theme.id !== 'oro-editorial' && t >= s.startMs && t <= s.endMs)
+            ? 0.52
+            : undefined
+        }
+      />
 
       {active('sticker').map((s, i) => <StickerStage key={`sk${i}`} plan={plan} theme={theme} scene={s as never} />)}
       {active('textSlide').map((s, i) => <TextSlide key={`t${i}`} scene={s as never} theme={theme} face={face} />)}

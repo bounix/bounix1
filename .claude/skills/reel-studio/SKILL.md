@@ -57,25 +57,58 @@ rejects files over 100 MB and they bloat the repo).
    Produces `clip.mp4`, `words.json`, `face.json`, `fg.webm` (speaker cut-out). Roughly 4-5 s of
    processing per second of video. Add `--no-matte` as 4th argument to skip the cut-out when the
    chosen style/plan does not use `bigWord`, `rings` behind the speaker, or `sticker`.
-3. **Read the transcript**: list `words.json` with indices
+3. **Cut retakes and bloopers** (when the speaker repeats a line, says "no, otra vez", or there are
+   long dead pauses): find the pauses, then keep only the good ranges. See "Cutting" below.
+4. **Read the transcript**: list `words.json` with indices
    (`python3 -c "import json;[print(i,w['text'],w['startMs'],w['endMs']) for i,w in enumerate(json.load(open('words.json'))['words'])]"`).
    Fix obvious transcription mistakes by editing the `text` of words in `words.json` (keep timings).
-4. **Plan**: write `~/reels/<name>/edit.json` following `STYLES.md` (the chosen style's recipe) and
+5. **Plan**: write `~/reels/<name>/edit.json` following `STYLES.md` (the chosen style's recipe) and
    `REFERENCE.md`. Plan from what is said: hook in the first 2 s, a visual change every 2-4 s,
    lists/steps/numbers that the speaker says become graphics.
-5. **Preview**: `bash .claude/skills/reel-studio/scripts/render.sh ~/reels/<name> preview [ms ...]`
+6. **Preview**: `bash .claude/skills/reel-studio/scripts/render.sh ~/reels/<name> preview [ms ...]`
    (with no times it picks 8 evenly spaced). Look at `preview/sheet.jpg` yourself first and fix
    overlaps, unreadable text or empty stretches. Then send it to the user with SendUserFile and a
    short scene list, and ask for approval. **Do not render the final video until they approve.**
-6. **Render**: `bash .claude/skills/reel-studio/scripts/render.sh ~/reels/<name> final`
+7. **Render**: `bash .claude/skills/reel-studio/scripts/render.sh ~/reels/<name> final`
    (about 10 s of rendering per second of video). Send `final.mp4` with SendUserFile.
-7. **Adjust**: apply requested changes to `edit.json` (or `words.json`), preview the changed parts,
+8. **Adjust**: apply requested changes to `edit.json` (or `words.json`), preview the changed parts,
    re-render.
+
+## Cutting
+
+1. Read the transcript and decide which time ranges to keep (drop repeated takes, "no, lo dije
+   dos veces", false starts, the blooper at the end).
+2. Place each cut inside a real pause. Whisper word timings can be a few hundred ms off, so check
+   loudness every 50 ms around each candidate point and cut at the quietest spot:
+   ```bash
+   python3 -I - <<'PY'
+   import wave, struct, math
+   w = wave.open('audio.wav'); sr = w.getframerate(); d = struct.unpack('<%dh' % w.getnframes(), w.readframes(w.getnframes()))
+   for a, b in ((40.8, 42.2),):          # seconds around each cut
+       t = a
+       while t < b:
+           s = d[int(t*sr):int((t+.05)*sr)]; print(f"{t:.2f}:{20*math.log10(math.sqrt(sum(x*x for x in s)/len(s))/32768+1e-9):.0f}", end=' '); t += .05
+       print()
+   PY
+   ```
+   Values below about -38 dB are pauses.
+3. `python3 .claude/skills/reel-studio/scripts/cut.py ~/reels/<name>/base ~/reels/<name>/cut 1850-41700 51880-62300`
+   (ms ranges to keep). It re-cuts clip, audio and cut-out and re-times words and face track.
+   Then plan and render from the `cut` folder. Check that the first and last kept words are in
+   `words.json`; fix timings by hand if a word sits right on a cut.
+
+## Framing
+
+Look at a frame (`ffmpeg -ss 5 -i clip.mp4 -frames:v 1 -vf scale=360:-1 f.jpg`) before planning.
+If the speaker holds products or the face is high in a wide shot, set `"position": "low"` on the
+caption groups so they do not cover hands/products; use `punchIn` more often in wide shots.
+Products the speaker shows can be cropped from a frame with ffmpeg and used in `image` scenes.
 
 ## Quality checklist (check on every preview)
 
-- Every spoken word is in exactly one caption group, except during full-screen scenes
-  (`textSlide`, `image`, `sticker`, white `list` panels, `chat`, `stat`, `alert`), which hide captions.
+- Every spoken word is in exactly one caption group. Captions are hidden automatically while
+  `textSlide`, `image`, `sticker`, any `list`, `chat`, `stat` or `alert` is on screen (those carry
+  the message), so make list items match what is said.
 - Caption groups: 2-6 words, 1-3 emphasized words, never across a long pause (> 600 ms).
 - Nothing covers the mouth or eyes; captions sit on the chest by default.
 - No two overlays fight for the same area at the same time (check list/tiles vs. captions).
