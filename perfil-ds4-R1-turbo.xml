@@ -277,7 +277,7 @@
     </Macro>
     <KeyType>
       <Cross>MacroHoldMacro</Cross>
-      <R1>MacroRepeatMacro</R1>
+      <R1>MacroHoldMacro</R1>
     </KeyType>
   </Control>
   <ShiftControl />
